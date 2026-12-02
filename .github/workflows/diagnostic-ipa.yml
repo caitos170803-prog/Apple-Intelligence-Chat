@@ -1,0 +1,30 @@
+name: Diagnostic IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [iphone13-assistant]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect Xcode
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+      - name: Build unsigned app
+        run: |
+          set -o pipefail
+          xcodebuild -project "Apple Intelligence Chat.xcodeproj" -scheme "Apple Intelligence Chat" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R "build/Build/Products/Release-iphoneos/Apple Intelligence Chat.app" Payload/
+          /usr/bin/zip -qry Diagnostic.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Diagnostic-IPA
+          path: Diagnostic.ipa
+          if-no-files-found: error
