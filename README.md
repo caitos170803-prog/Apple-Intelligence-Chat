@@ -1,57 +1,39 @@
 # Apple Intelligence Chat
 
-A SwiftUI app that allows you to chat with Apple Intelligence using the new [Foundation Models Framework](https://developer.apple.com/documentation/foundationmodels) and Liquid Glass UI on iOS 26+.
-
-![image](https://github.com/user-attachments/assets/6305de96-2c6a-4eaa-99ff-a923ad6be368)
+A SwiftUI chat app that sends messages to the OpenAI Responses API, so it can answer on devices that do not support Apple's on-device Foundation Models, including iPhone 13.
 
 ## Features
 
-- **Offline AI Chat**: Chat with the Apple Intelligence model directly on device
-- **Streaming Responses**: Real-time streaming text generation with haptic feedback
-- **Modern Glass UI**: Liquid Glass UI design with interactive glass effects
-- **Customizable Settings**: Adjust temperature, system instructions, and streaming preferences
+- OpenAI cloud responses, with the current conversation sent as context
+- API key saved in the device Keychain, not in the source code or UserDefaults
+- Adjustable response temperature and system instructions
+- Liquid Glass interface for iOS 26+
 
 ## Requirements
 
-- iOS/iPadOS/MacOS 26.0+
-- Device with Apple Intelligence support
-- Xcode 26.0 beta or newer
+- iOS/iPadOS/macOS 26.0+
+- Xcode 26.0 or newer
+- Internet access and an OpenAI API key with API billing enabled
 
-## Installation
+## Setup
 
-1. Clone the repository:
+1. Install and open the app.
+2. Open Settings, add an OpenAI API key, and tap **Save key**.
+3. Start a chat. The app sends the current chat history and system instructions to the OpenAI API.
+
+API usage is billed separately from ChatGPT and Codex subscriptions. The app requests `store: false`; chat history remains in app memory and is cleared when the app is closed or a new chat is started. Keep the API key private. This personal client sends requests directly from the iPhone; a server-side proxy is preferable for a publicly distributed app.
+
+## Build
 
 ```bash
 git clone https://github.com/PallavAg/Apple-Intelligence-Chat.git
-```
-
-2. Open the project in Xcode:
-
-```bash
 cd Apple-Intelligence-Chat
 open "Apple Intelligence Chat.xcodeproj"
 ```
 
-3. Select a development team, then run on a compatible device or simulator
-
-## Usage
-
-1. Ensure Apple Intelligence is enabled in Settings
-2. Launch the app
-3. Start chatting with the AI assistant
-4. Customize behavior in Settings:
-   - Toggle streaming responses
-   - Adjust temperature (0.0 - 2.0)
-   - Modify system instructions
+Select a development team, then build and run on an iOS device.
 
 ## License
 
 This project is available under the [MIT License](LICENSE).
 
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## Acknowledgments
-
-Built with Apple's Foundation Models Framework and Liquid Glass UI for iOS 26.
