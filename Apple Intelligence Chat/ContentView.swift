@@ -131,6 +131,9 @@ struct ContentView: View {
             }
         }
         ToolbarItem(placement: .navigationBarTrailing) {
+            NavigationLink { DeviceDiagnosticsView() } label: { Label("Diagnóstico", systemImage: "stethoscope") }
+        }
+        ToolbarItem(placement: .navigationBarTrailing) {
             Button(action: { showSettings = true }) {
                 Label("Settings", systemImage: "gearshape")
             }
