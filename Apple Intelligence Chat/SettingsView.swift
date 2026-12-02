@@ -2,64 +2,39 @@
 //  SettingsView.swift
 //  Apple Intelligence Chat
 //
+//  Created by Pallav Agarwal on 6/9/25.
+//
 
 import SwiftUI
 
-/// Settings that do not contain secrets are stored in UserDefaults.
+/// App-wide settings stored in UserDefaults
 enum AppSettings {
+    @AppStorage("useStreaming") static var useStreaming: Bool = true
     @AppStorage("temperature") static var temperature: Double = 0.7
     @AppStorage("systemInstructions") static var systemInstructions: String = "You are a helpful assistant."
 }
 
-/// Settings for the OpenAI cloud connection and response behavior.
+/// Settings screen for configuring AI behavior
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
-
+    var onDismiss: (() -> Void)?
+    
+    @AppStorage("useStreaming") private var useStreaming = AppSettings.useStreaming
     @AppStorage("temperature") private var temperature = AppSettings.temperature
     @AppStorage("systemInstructions") private var systemInstructions = AppSettings.systemInstructions
-    @State private var apiKey = ""
-    @State private var saveMessage: String?
-
+    
     var body: some View {
         NavigationStack {
             Form {
-                Section("OpenAI Cloud") {
-                    SecureField("API key (sk-...)", text: $apiKey)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-
-                    HStack {
-                        Button("Save key") { saveKey() }
-                            .disabled(apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        Spacer()
-                        Button("Delete key", role: .destructive) {
-                            OpenAIKeychain.delete()
-                            apiKey = ""
-                            saveMessage = "Clave eliminada del dispositivo."
-                        }
-                    }
-
-                    if let saveMessage {
-                        Text(saveMessage)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Text("La clave se guarda en el Llavero de este iPhone. El uso de la API se factura aparte de ChatGPT y Codex.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-
-                    Link("Crear o administrar clave de API", destination: URL(string: "https://platform.openai.com/api-keys")!)
-                }
-
                 Section("Generation") {
+                    Toggle("Stream Responses", isOn: $useStreaming)
                     VStack(alignment: .leading) {
                         Text("Temperature: \(temperature, specifier: "%.2f")")
                         Slider(value: $temperature, in: 0.0...2.0, step: 0.1)
                     }
                     .padding(.vertical, 4)
                 }
-
+                
                 Section("System Instructions") {
                     TextEditor(text: $systemInstructions)
                         .frame(minHeight: 100)
@@ -75,18 +50,7 @@ struct SettingsView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .onAppear { apiKey = OpenAIKeychain.load() ?? "" }
         }
-    }
-
-    private func saveKey() {
-        let trimmedKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard OpenAIKeychain.save(trimmedKey) else {
-            saveMessage = "No se pudo guardar la clave en el Llavero."
-            return
-        }
-        apiKey = trimmedKey
-        saveMessage = "Clave guardada en este iPhone."
+        .onDisappear { onDismiss?() }
     }
 }
-
